@@ -13,53 +13,102 @@
       <h1>Silent Macro &amp; C Runner</h1>
       <p class="subtitle">
         Write a question in a comment, fetch the answer in the background, and
-        insert it one line at a time with <code>Enter</code>. No popups, no clutter.
+        insert it line by line with <code>Ctrl+Enter</code> or all at once with
+        <code>Ctrl+Alt+A</code>. No popups, no clutter.
       </p>
       <div class="actions">
         <a class="btn-primary" href="/downloads/silent-macro-c-runner-0.1.0.vsix" download>
-          Download .vsix
+          Download .vsix (11 KB)
         </a>
-        <a class="btn-secondary" href="https://github.com/shiva4040/silent-macro-c-runner" target="_blank" rel="noreferrer">
-          View on GitHub
+        <a class="btn-secondary" href="https://github.com/shiva4040/silent-macro-c-runner/releases" target="_blank" rel="noreferrer">
+          GitHub Releases
         </a>
       </div>
     </header>
 
+    <section class="demo-window" aria-label="Animated editor walkthrough">
+      <div class="demo-titlebar">
+        <div class="dots"><span></span><span></span><span></span></div>
+        <span class="demo-filename">main.c &mdash; Visual Studio Code</span>
+        <span class="demo-keycap" id="demoKeycap">Ready</span>
+      </div>
+      <div class="demo-editor" id="demoEditor">
+        <div class="code-line"><span class="ln">1</span><span class="cm">// @ask: print sum of two numbers in C</span></div>
+        <div class="code-line hidden" id="line2"><span class="ln">2</span><span class="kw">#include</span> <span class="str">&lt;stdio.h&gt;</span></div>
+        <div class="code-line hidden" id="line3"><span class="ln">3</span><span class="kw">int</span> main() {</div>
+        <div class="code-line hidden" id="line4"><span class="ln">4</span>    <span class="kw">int</span> a = <span class="num">4</span>, b = <span class="num">6</span>;</div>
+        <div class="code-line hidden" id="line5"><span class="ln">5</span>    printf(<span class="str">"%d\n"</span>, a + b);</div>
+        <div class="code-line hidden" id="line6"><span class="ln">6</span>    <span class="kw">return</span> <span class="num">0</span>;</div>
+        <div class="code-line hidden" id="line7"><span class="ln">7</span>}</div>
+      </div>
+      <div class="demo-output hidden" id="demoOutput">
+        <div class="demo-output-header">OUTPUT &middot; C Runner</div>
+        <pre>10</pre>
+      </div>
+    </section>
+
     <section class="section">
-      <h2>How it works</h2>
+      <h2>Shortcuts</h2>
       <ol class="steps">
         <li>
-          <strong>Ask in a comment</strong>
-          <span>Write <code>// @ask: reverse a linked list in C</code> anywhere in your file.</span>
+          <strong>1. Ask in a comment &mdash; <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Q</kbd></strong>
+          <span>Write <code>// @ask: your question</code> and press the shortcut. Surrounding code context is sent automatically.</span>
         </li>
         <li>
-          <strong>Fetch silently</strong>
-          <span>Press <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>Q</kbd> to send the comment to your configured API.</span>
+          <strong>2. Insert line by line &mdash; <kbd>Ctrl</kbd>+<kbd>Enter</kbd></strong>
+          <span>Each press inserts the next line right below your cursor. No mouse movement needed.</span>
         </li>
         <li>
-          <strong>Insert line by line or all at once</strong>
-          <span>Press <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to insert one line at a time, or <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>A</kbd> to insert all remaining lines at once.</span>
+          <strong>3. Insert all at once &mdash; <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>A</kbd></strong>
+          <span>Drops the entire remaining code block in a single keystroke.</span>
         </li>
         <li>
-          <strong>Run C anywhere</strong>
-          <span>Press <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>R</kbd> to compile and run C instantly with zero local setup.</span>
+          <strong>4. Fix errors &mdash; <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>F</kbd></strong>
+          <span>Reads active editor diagnostics and queues the fix silently.</span>
+        </li>
+        <li>
+          <strong>5. Run C anywhere &mdash; <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>R</kbd></strong>
+          <span>Compiles and executes C immediately with zero local setup.</span>
         </li>
       </ol>
+    </section>
+
+    <section class="section">
+      <h2>API Setup Guide</h2>
+      <p class="note" style="margin-bottom: 16px;">
+        Anyone who installs the extension can plug in their own API key in under a minute:
+      </p>
+      <div class="guide-grid">
+        <div class="guide-card">
+          <span class="guide-step">Step 1</span>
+          <h3>Get an API Key</h3>
+          <p>Use any OpenAI-compatible provider (OpenAI, Gemini OpenAI endpoint, or Groq) and copy your secret key.</p>
+        </div>
+        <div class="guide-card">
+          <span class="guide-step">Step 2</span>
+          <h3>Open Configure Menu</h3>
+          <p>Press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> in VS Code and run <code>Silent Macro: Configure API</code>.</p>
+        </div>
+        <div class="guide-card">
+          <span class="guide-step">Step 3</span>
+          <h3>Paste URL, Key &amp; Model</h3>
+          <p>Your API key is stored encrypted inside VS Code SecretStorage&mdash;never written to plain workspace files.</p>
+        </div>
+      </div>
     </section>
 
     <section class="section">
       <h2>Install</h2>
       <pre><code>code --install-extension silent-macro-c-runner-0.1.0.vsix</code></pre>
       <p class="note">
-        Run <code>Silent Macro: Configure API</code> from the Command Palette to set your
-        own API endpoint, key, and model. C execution works out of the box via the
-        built-in remote sandbox (or local TinyCC if provided).
+        Or in VS Code: Extensions &rarr; <code>...</code> menu &rarr; <strong>Install from VSIX...</strong>
       </p>
     </section>
 
     <footer class="footer">
-      <span>Built for clean, distraction-free workflows.</span>
+      <span>Silent Macro &amp; C Runner &middot; Open Source on GitHub</span>
     </footer>
   </main>
+  <script src="demo.js"></script>
 </body>
 </html>
