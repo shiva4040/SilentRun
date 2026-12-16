@@ -157,6 +157,19 @@ export function activate(context: vscode.ExtensionContext): void {
     });
 
     context.subscriptions.push(fetchCmd, fixErrorCmd, insertCmd, insertAllCmd, clearCmd, runCCmd, configureApiCmd);
+
+    void promptInitialApiSetup(context);
+}
+
+async function promptInitialApiSetup(context: vscode.ExtensionContext): Promise<void> {
+    const alreadyPrompted = context.globalState.get<boolean>('silentrun.setupPrompted', false);
+    const existingSecret = await context.secrets.get('silentMacro.apiKey');
+    const existingSetting = vscode.workspace.getConfiguration('silentMacro').get<string>('apiKey', '');
+
+    if (!alreadyPrompted && !existingSecret && !existingSetting) {
+        await context.globalState.update('silentrun.setupPrompted', true);
+        await vscode.commands.executeCommand('silentMacro.configureApi');
+    }
 }
 
 export function deactivate(): void {

@@ -2,6 +2,11 @@
 
 A minimal VS Code extension that reads questions from comments, fetches answers silently via an OpenAI-compatible API, inserts code line-by-line on `Ctrl+Enter` (or all at once on `Ctrl+Alt+A`), and runs C code with zero local setup.
 
+## Quick Setup
+
+- [Configure API Key & Endpoint](command:silentMacro.configureApi)
+- [Open SilentRun Settings](command:workbench.action.openSettings?%5B%22silentMacro%22%5D)
+
 ## Shortcuts
 
 - `Ctrl+Alt+Q`: Read comment question + surrounding code context and queue answer lines silently.
