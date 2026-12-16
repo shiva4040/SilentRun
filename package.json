@@ -11,7 +11,7 @@
     "url": "https://github.com/shiva4040/SilentRun.git"
   },
   "description": "Reads questions from comments, calls an API silently, inserts code line-by-line via Enter, and runs C with portable TinyCC.",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "engines": {
     "vscode": "^1.85.0"
   },
@@ -114,7 +114,7 @@
         },
         "silentMacro.model": {
           "type": "string",
-          "default": "gpt-4o-mini",
+          "default": "gemini-3.5-flash-lite",
           "description": "Model name sent to the API."
         },
         "silentMacro.commentPrefix": {

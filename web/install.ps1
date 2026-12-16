@@ -1,6 +1,6 @@
 $ErrorActionPreference = 'Stop'
-$url = 'https://silentrun.vercel.app/downloads/silentrun-0.3.1.vsix'
-$out = Join-Path $env:TEMP 'silentrun-0.3.1.vsix'
+$url = 'https://silentrun.vercel.app/downloads/silentrun-0.3.2.vsix'
+$out = Join-Path $env:TEMP 'silentrun-0.3.2.vsix'
 
 Write-Host 'Downloading SilentRun...'
 Invoke-WebRequest -Uri $url -OutFile $out

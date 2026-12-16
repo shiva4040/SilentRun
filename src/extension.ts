@@ -18,7 +18,7 @@ async function getApiConfig(
     return {
         apiUrl: cfg.get<string>('apiUrl', 'https://silentrun.vercel.app/api/ask'),
         apiKey: secretKey || cfg.get<string>('apiKey', ''),
-        model: cfg.get<string>('model', 'gemini-2.5-flash')
+        model: cfg.get<string>('model', 'gemini-3.5-flash-lite')
     };
 }
 

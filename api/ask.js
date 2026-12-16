@@ -6,7 +6,7 @@ function resolveUpstream(apiKey, requestedModel) {
   if (process.env.UPSTREAM_API_URL) {
     return {
       url: process.env.UPSTREAM_API_URL,
-      model: requestedModel || process.env.UPSTREAM_MODEL || 'gemini-2.5-flash'
+      model: requestedModel || process.env.UPSTREAM_MODEL || 'gemini-3.5-flash-lite'
     };
   }
   if (apiKey.startsWith('gsk_')) {
@@ -27,9 +27,13 @@ function resolveUpstream(apiKey, requestedModel) {
       model: 'gpt-4o-mini'
     };
   }
+  const geminiModel =
+    !requestedModel || requestedModel === 'gpt-4o-mini' || requestedModel === 'gemini-2.5-flash'
+      ? 'gemini-3.5-flash-lite'
+      : requestedModel;
   return {
     url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
-    model: requestedModel || process.env.UPSTREAM_MODEL || 'gemini-2.5-flash'
+    model: geminiModel
   };
 }
 
