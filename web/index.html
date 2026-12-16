@@ -21,12 +21,18 @@
         <code>Ctrl+Alt+A</code>. No popups, no clutter.
       </p>
       <div class="actions">
-        <a class="btn-primary" href="/downloads/silentrun-0.3.2.vsix" download>
-          Download .vsix (16 KB)
-        </a>
-        <a class="btn-secondary" href="https://github.com/shiva4040/SilentRun/releases" target="_blank" rel="noreferrer">
-          GitHub Releases
-        </a>
+        <div class="link-group">
+          <a class="btn-primary" href="/downloads/silentrun-0.3.2.vsix" download id="downloadVsixLink">
+            Download .vsix (16 KB)
+          </a>
+          <button class="link-copy-btn" type="button" data-copy-href="downloadVsixLink" title="Copy download link">Copy</button>
+        </div>
+        <div class="link-group">
+          <a class="btn-secondary" href="https://github.com/shiva4040/SilentRun/releases" target="_blank" rel="noreferrer" id="githubReleasesLink">
+            GitHub Releases
+          </a>
+          <button class="link-copy-btn" type="button" data-copy-href="githubReleasesLink" title="Copy GitHub Releases link">Copy</button>
+        </div>
       </div>
     </header>
 
@@ -106,19 +112,55 @@
       <p class="note" style="margin-bottom: 10px;">One-line terminal install (downloads, installs &amp; asks for your API key):</p>
       <div class="copy-box">
         <pre><code id="installCmd">irm https://silentrun.vercel.app/install.ps1 | iex</code></pre>
-        <button class="copy-btn" type="button" id="copyInstallBtn">Copy</button>
+        <button class="copy-btn" type="button" id="copyInstallBtn" data-copy-target="installCmd">Copy</button>
       </div>
       <p class="note" style="margin-bottom: 10px;">macOS / Linux:</p>
-      <pre><code>curl -fsSL https://silentrun.vercel.app/install.sh | sh</code></pre>
+      <div class="copy-box">
+        <pre><code id="installShCmd">curl -fsSL https://silentrun.vercel.app/install.sh | sh</code></pre>
+        <button class="copy-btn" type="button" data-copy-target="installShCmd">Copy</button>
+      </div>
       <p class="note" style="margin-bottom: 10px;">Or from your Downloads folder after clicking Download:</p>
-      <pre><code>code --install-extension "$HOME\Downloads\silentrun-0.3.2.vsix" --force</code></pre>
+      <div class="copy-box">
+        <pre><code id="installVsixCmd">code --install-extension "$HOME\Downloads\silentrun-0.3.2.vsix" --force</code></pre>
+        <button class="copy-btn" type="button" data-copy-target="installVsixCmd">Copy</button>
+      </div>
       <p class="note">
         Once installed, a <strong>SilentRun Setup</strong> terminal opens automatically asking <code>Enter your API key:</code>.
       </p>
     </section>
 
+    <section class="section hidden" id="admin">
+      <h2>Admin</h2>
+      <form class="admin-lock" id="adminLock">
+        <input
+          type="password"
+          id="adminPasswordInput"
+          class="admin-input"
+          placeholder="Enter password"
+          autocomplete="current-password"
+          required
+        />
+        <button type="submit" class="btn-secondary admin-btn">Unlock</button>
+        <span class="admin-error hidden" id="adminError">Incorrect password</span>
+      </form>
+      <div class="admin-content hidden" id="adminContent">
+        <div class="admin-header-row">
+          <p class="note">API Key:</p>
+          <button type="button" class="link-copy-btn" id="adminLockBtn">Lock</button>
+        </div>
+        <div class="copy-box">
+          <pre><code id="adminApiKey">YOUR_API_KEY_HERE</code></pre>
+          <button class="copy-btn" type="button" data-copy-target="adminApiKey">Copy</button>
+        </div>
+      </div>
+    </section>
+
     <footer class="footer">
-      <span>SilentRun &middot; Built by <a href="https://github.com/shiva4040" target="_blank" rel="noreferrer">Shiva</a></span>
+      <div class="footer-row">
+        <span>SilentRun &middot; Built by <a href="https://github.com/shiva4040" target="_blank" rel="noreferrer" id="githubProfileLink">Shiva</a></span>
+        <button class="link-copy-btn" type="button" data-copy-href="githubProfileLink" title="Copy GitHub profile link">Copy</button>
+        <button class="link-copy-btn" type="button" id="adminToggleBtn">Admin</button>
+      </div>
     </footer>
   </main>
   <script src="demo.js"></script>

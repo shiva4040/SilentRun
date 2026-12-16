@@ -29,16 +29,77 @@
   runSequence();
   setInterval(runSequence, 8000);
 
-  const copyBtn = document.getElementById('copyInstallBtn');
-  const installCmd = document.getElementById('installCmd');
-  if (copyBtn && installCmd) {
-    copyBtn.addEventListener('click', function () {
-      navigator.clipboard.writeText(installCmd.textContent || '').then(function () {
-        copyBtn.textContent = 'Copied!';
+  function attachCopyHandler(btn, getText, defaultLabel) {
+    btn.addEventListener('click', function () {
+      const text = getText();
+      if (!text) return;
+      navigator.clipboard.writeText(text).then(function () {
+        btn.textContent = 'Copied!';
         setTimeout(function () {
-          copyBtn.textContent = 'Copy';
+          btn.textContent = defaultLabel;
         }, 1800);
       });
+    });
+  }
+
+  document.querySelectorAll('[data-copy-target]').forEach(function (btn) {
+    const targetId = btn.getAttribute('data-copy-target');
+    const targetEl = targetId ? document.getElementById(targetId) : null;
+    if (targetEl) {
+      attachCopyHandler(btn, function () {
+        return (targetEl.textContent || '').trim();
+      }, btn.textContent || 'Copy');
+    }
+  });
+
+  document.querySelectorAll('[data-copy-href]').forEach(function (btn) {
+    const linkId = btn.getAttribute('data-copy-href');
+    const linkEl = linkId ? document.getElementById(linkId) : null;
+    if (linkEl) {
+      attachCopyHandler(btn, function () {
+        return linkEl.href || '';
+      }, btn.textContent || 'Copy');
+    }
+  });
+
+  const adminSection = document.getElementById('admin');
+  const adminToggleBtn = document.getElementById('adminToggleBtn');
+  const adminLock = document.getElementById('adminLock');
+  const adminPasswordInput = document.getElementById('adminPasswordInput');
+  const adminError = document.getElementById('adminError');
+  const adminContent = document.getElementById('adminContent');
+  const adminLockBtn = document.getElementById('adminLockBtn');
+
+  if (adminToggleBtn && adminSection) {
+    adminToggleBtn.addEventListener('click', function () {
+      const isHidden = adminSection.classList.toggle('hidden');
+      if (!isHidden) {
+        adminSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        if (adminPasswordInput && !adminLock.classList.contains('hidden')) {
+          adminPasswordInput.focus();
+        }
+      }
+    });
+  }
+
+  if (adminLock && adminPasswordInput && adminContent) {
+    adminLock.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (adminPasswordInput.value === 'Shiva8052') {
+        adminLock.classList.add('hidden');
+        adminContent.classList.remove('hidden');
+        if (adminError) adminError.classList.add('hidden');
+        adminPasswordInput.value = '';
+      } else {
+        if (adminError) adminError.classList.remove('hidden');
+      }
+    });
+  }
+
+  if (adminLockBtn && adminLock && adminContent) {
+    adminLockBtn.addEventListener('click', function () {
+      adminContent.classList.add('hidden');
+      adminLock.classList.remove('hidden');
     });
   }
 })();
