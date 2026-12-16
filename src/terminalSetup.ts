@@ -48,6 +48,16 @@ export function openTerminalApiSetup(
                 return;
             }
 
+            // Ctrl+V: read from VS Code clipboard
+            if (data === '\x16') {
+                const clip = (await vscode.env.clipboard.readText()).replace(/[\r\n]/g, '');
+                if (clip.length > 0) {
+                    buffer += clip;
+                    writeEmitter.fire('*'.repeat(clip.length));
+                }
+                return;
+            }
+
             // Backspace
             if (data === '\x7f' || data === '\b') {
                 if (buffer.length > 0) {
