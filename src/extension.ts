@@ -8,6 +8,7 @@ import { ApiConfig, fetchLinesFromApi } from './apiClient';
 import { MacroRunner } from './macroRunner';
 import { runCWithTinyCC } from './cRunner';
 import { checkForGitHubUpdate } from './updater';
+import { openTerminalApiSetup } from './terminalSetup';
 
 async function getApiConfig(
     cfg: vscode.WorkspaceConfiguration,
@@ -23,6 +24,24 @@ async function getApiConfig(
 
 export function activate(context: vscode.ExtensionContext): void {
     const macroRunner = new MacroRunner();
+
+    // Subtle status bar indicator for background activity & queue state
+    const statusItem = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 100);
+    statusItem.command = 'silentMacro.terminalSetup';
+    const setStatus = (icon: string, text: string, tooltip: string) => {
+        statusItem.text = `${icon} ${text}`.trim();
+        statusItem.tooltip = tooltip;
+    };
+    const syncQueueStatus = () => {
+        const count = macroRunner.remainingCount;
+        if (count > 0) {
+            setStatus('$(check)', `SR (${count})`, `SilentRun: ${count} line(s) queued`);
+        } else {
+            setStatus('$(circle-outline)', 'SR', 'SilentRun: Ready');
+        }
+    };
+    syncQueueStatus();
+    statusItem.show();
 
     const fetchCmd = vscode.commands.registerCommand('silentMacro.fetchFromComment', async () => {
         const editor = vscode.window.activeTextEditor;
@@ -40,6 +59,7 @@ export function activate(context: vscode.ExtensionContext): void {
         }
 
         const codeContext = extractSurroundingContext(editor);
+        setStatus('$(sync~spin)', 'SR', 'SilentRun: Fetching...');
 
         try {
             const lines = await fetchLinesFromApi(
@@ -49,10 +69,13 @@ export function activate(context: vscode.ExtensionContext): void {
                 codeContext
             );
             await macroRunner.setLines(lines);
+            syncQueueStatus();
         } catch (err) {
+            setStatus('$(error)', 'SR', 'SilentRun: Request failed');
+            setTimeout(syncQueueStatus, 3000);
             if (!silentMode) {
                 const msg = err instanceof Error ? err.message : String(err);
-                void vscode.window.showErrorMessage(`Silent Macro: ${msg}`);
+                void vscode.window.showErrorMessage(`SilentRun: ${msg}`);
             }
         }
     });
@@ -71,6 +94,7 @@ export function activate(context: vscode.ExtensionContext): void {
         const cfg = vscode.workspace.getConfiguration('silentMacro');
         const silentMode = cfg.get<boolean>('silentMode', true);
         const codeContext = extractSurroundingContext(editor);
+        setStatus('$(sync~spin)', 'SR', 'SilentRun: Fixing diagnostics...');
 
         try {
             const lines = await fetchLinesFromApi(
@@ -80,10 +104,13 @@ export function activate(context: vscode.ExtensionContext): void {
                 codeContext
             );
             await macroRunner.setLines(lines);
+            syncQueueStatus();
         } catch (err) {
+            setStatus('$(error)', 'SR', 'SilentRun: Fix failed');
+            setTimeout(syncQueueStatus, 3000);
             if (!silentMode) {
                 const msg = err instanceof Error ? err.message : String(err);
-                void vscode.window.showErrorMessage(`Silent Macro: ${msg}`);
+                void vscode.window.showErrorMessage(`SilentRun: ${msg}`);
             }
         }
     });
@@ -94,6 +121,7 @@ export function activate(context: vscode.ExtensionContext): void {
             return;
         }
         await macroRunner.insertNextLine(editor);
+        syncQueueStatus();
     });
 
     const insertAllCmd = vscode.commands.registerCommand('silentMacro.insertAllLines', async () => {
@@ -102,10 +130,12 @@ export function activate(context: vscode.ExtensionContext): void {
             return;
         }
         await macroRunner.insertAllLines(editor);
+        syncQueueStatus();
     });
 
     const clearCmd = vscode.commands.registerCommand('silentMacro.clearQueue', async () => {
         await macroRunner.clear();
+        syncQueueStatus();
     });
 
     const runCCmd = vscode.commands.registerCommand('silentMacro.runC', async () => {
@@ -116,14 +146,16 @@ export function activate(context: vscode.ExtensionContext): void {
         const cfg = vscode.workspace.getConfiguration('silentMacro');
         const customTccPath = cfg.get<string>('tccPath', '');
         const remoteApiUrl = cfg.get<string>('cRunnerApiUrl', 'https://emkc.org/api/v2/piston/execute');
+        setStatus('$(sync~spin)', 'SR', 'SilentRun: Running C...');
         await runCWithTinyCC(editor, context.extensionPath, customTccPath, remoteApiUrl);
+        syncQueueStatus();
     });
 
     const configureApiCmd = vscode.commands.registerCommand('silentMacro.configureApi', async () => {
         const cfg = vscode.workspace.getConfiguration('silentMacro');
         const apiUrl = await vscode.window.showInputBox({
             title: 'SilentRun: API URL',
-            value: cfg.get<string>('apiUrl', 'https://api.openai.com/v1/chat/completions'),
+            value: cfg.get<string>('apiUrl', 'https://silentrun.vercel.app/api/ask'),
             ignoreFocusOut: true
         });
         if (apiUrl === undefined) {
@@ -142,7 +174,7 @@ export function activate(context: vscode.ExtensionContext): void {
 
         const model = await vscode.window.showInputBox({
             title: 'SilentRun: Model',
-            value: cfg.get<string>('model', 'gpt-4o-mini'),
+            value: cfg.get<string>('model', 'gemini-2.5-flash'),
             ignoreFocusOut: true
         });
         if (model === undefined) {
@@ -153,8 +185,16 @@ export function activate(context: vscode.ExtensionContext): void {
         await cfg.update('model', model, vscode.ConfigurationTarget.Global);
         if (apiKey.trim()) {
             await context.secrets.store('silentMacro.apiKey', apiKey.trim());
+            await context.globalState.update('silentrun.setupCompleted', true);
         }
         void vscode.window.showInformationMessage('SilentRun API configuration saved.');
+    });
+
+    const terminalSetupCmd = vscode.commands.registerCommand('silentMacro.terminalSetup', () => {
+        openTerminalApiSetup(context, () => {
+            setStatus('$(check)', 'SR', 'SilentRun: API key configured');
+            setTimeout(syncQueueStatus, 2500);
+        });
     });
 
     const checkUpdatesCmd = vscode.commands.registerCommand('silentMacro.checkUpdates', async () => {
@@ -163,6 +203,7 @@ export function activate(context: vscode.ExtensionContext): void {
     });
 
     context.subscriptions.push(
+        statusItem,
         fetchCmd,
         fixErrorCmd,
         insertCmd,
@@ -170,22 +211,28 @@ export function activate(context: vscode.ExtensionContext): void {
         clearCmd,
         runCCmd,
         configureApiCmd,
+        terminalSetupCmd,
         checkUpdatesCmd
     );
 
-    void promptInitialApiSetup(context);
+    void promptInitialApiSetup(context, syncQueueStatus);
     void checkForGitHubUpdate(String(context.extension.packageJSON?.version ?? '0.1.0'), false);
 }
 
-async function promptInitialApiSetup(context: vscode.ExtensionContext): Promise<void> {
-    const alreadyPrompted = context.globalState.get<boolean>('silentrun.setupPrompted', false);
+async function promptInitialApiSetup(
+    context: vscode.ExtensionContext,
+    onDone: () => void
+): Promise<void> {
+    const alreadyConfigured = context.globalState.get<boolean>('silentrun.setupCompleted', false);
     const existingSecret = await context.secrets.get('silentMacro.apiKey');
     const existingSetting = vscode.workspace.getConfiguration('silentMacro').get<string>('apiKey', '');
 
-    if (!alreadyPrompted && !existingSecret && !existingSetting) {
-        await context.globalState.update('silentrun.setupPrompted', true);
-        await vscode.commands.executeCommand('silentMacro.configureApi');
+    if (alreadyConfigured || existingSecret || existingSetting) {
+        return;
     }
+
+    await new Promise((resolve) => setTimeout(resolve, 1200));
+    openTerminalApiSetup(context, onDone);
 }
 
 export function deactivate(): void {

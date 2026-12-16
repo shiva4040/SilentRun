@@ -19,7 +19,7 @@
     "Other"
   ],
   "activationEvents": [
-    "onStartupFinished"
+    "*"
   ],
   "main": "./out/extension.js",
   "contributes": {
@@ -55,6 +55,10 @@
       {
         "command": "silentMacro.checkUpdates",
         "title": "SilentRun: Check for Updates"
+      },
+      {
+        "command": "silentMacro.terminalSetup",
+        "title": "SilentRun: Terminal API Setup"
       }
     ],
     "keybindings": [

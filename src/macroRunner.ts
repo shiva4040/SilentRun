@@ -12,6 +12,10 @@ export class MacroRunner {
         await vscode.commands.executeCommand('setContext', HAS_LINES_CONTEXT, this.queue.length > 0);
     }
 
+    public get remainingCount(): number {
+        return this.queue.length;
+    }
+
     public async setLines(lines: string[]): Promise<void> {
         this.queue = [...lines];
         await this.updateContext();
