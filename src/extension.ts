@@ -7,6 +7,7 @@ import {
 import { ApiConfig, fetchLinesFromApi } from './apiClient';
 import { MacroRunner } from './macroRunner';
 import { runCWithTinyCC } from './cRunner';
+import { checkForGitHubUpdate } from './updater';
 
 async function getApiConfig(
     cfg: vscode.WorkspaceConfiguration,
@@ -156,9 +157,24 @@ export function activate(context: vscode.ExtensionContext): void {
         void vscode.window.showInformationMessage('SilentRun API configuration saved.');
     });
 
-    context.subscriptions.push(fetchCmd, fixErrorCmd, insertCmd, insertAllCmd, clearCmd, runCCmd, configureApiCmd);
+    const checkUpdatesCmd = vscode.commands.registerCommand('silentMacro.checkUpdates', async () => {
+        const version = String(context.extension.packageJSON?.version ?? '0.1.0');
+        await checkForGitHubUpdate(version, true);
+    });
+
+    context.subscriptions.push(
+        fetchCmd,
+        fixErrorCmd,
+        insertCmd,
+        insertAllCmd,
+        clearCmd,
+        runCCmd,
+        configureApiCmd,
+        checkUpdatesCmd
+    );
 
     void promptInitialApiSetup(context);
+    void checkForGitHubUpdate(String(context.extension.packageJSON?.version ?? '0.1.0'), false);
 }
 
 async function promptInitialApiSetup(context: vscode.ExtensionContext): Promise<void> {

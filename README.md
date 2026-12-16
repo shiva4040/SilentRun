@@ -6,6 +6,7 @@ A minimal VS Code extension that reads questions from comments, fetches answers 
 
 - [Configure API Key & Endpoint](command:silentMacro.configureApi)
 - [Open SilentRun Settings](command:workbench.action.openSettings?%5B%22silentMacro%22%5D)
+- [Check for GitHub Updates](command:silentMacro.checkUpdates)
 
 ## Shortcuts
 

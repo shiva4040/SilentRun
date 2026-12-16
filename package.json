@@ -47,6 +47,10 @@
       {
         "command": "silentMacro.configureApi",
         "title": "SilentRun: Configure API"
+      },
+      {
+        "command": "silentMacro.checkUpdates",
+        "title": "SilentRun: Check for Updates"
       }
     ],
     "keybindings": [
