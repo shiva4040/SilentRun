@@ -1,6 +1,6 @@
 {
-  "name": "silent-macro-c-runner",
-  "displayName": "Silent Macro & Portable C Runner",
+  "name": "macromind",
+  "displayName": "MacroMind",
   "publisher": "shiva4040",
   "description": "Reads questions from comments, calls an API silently, inserts code line-by-line via Enter, and runs C with portable TinyCC.",
   "version": "0.1.0",
@@ -18,31 +18,31 @@
     "commands": [
       {
         "command": "silentMacro.fetchFromComment",
-        "title": "Silent Macro: Fetch Answer from Comment"
+        "title": "MacroMind: Fetch Answer from Comment"
       },
       {
         "command": "silentMacro.insertNextLine",
-        "title": "Silent Macro: Insert Next Line"
+        "title": "MacroMind: Insert Next Line"
       },
       {
         "command": "silentMacro.insertAllLines",
-        "title": "Silent Macro: Insert All Lines"
+        "title": "MacroMind: Insert All Lines"
       },
       {
         "command": "silentMacro.clearQueue",
-        "title": "Silent Macro: Clear Queue"
+        "title": "MacroMind: Clear Queue"
       },
       {
         "command": "silentMacro.runC",
-        "title": "Silent Macro: Run C with Portable TinyCC"
+        "title": "MacroMind: Run C"
       },
       {
         "command": "silentMacro.fixError",
-        "title": "Silent Macro: Fix Diagnostics"
+        "title": "MacroMind: Fix Diagnostics"
       },
       {
         "command": "silentMacro.configureApi",
-        "title": "Silent Macro: Configure API"
+        "title": "MacroMind: Configure API"
       }
     ],
     "keybindings": [
@@ -84,7 +84,7 @@
       }
     ],
     "configuration": {
-      "title": "Silent Macro",
+      "title": "MacroMind",
       "properties": {
         "silentMacro.apiUrl": {
           "type": "string",

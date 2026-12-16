@@ -121,7 +121,7 @@ export function activate(context: vscode.ExtensionContext): void {
     const configureApiCmd = vscode.commands.registerCommand('silentMacro.configureApi', async () => {
         const cfg = vscode.workspace.getConfiguration('silentMacro');
         const apiUrl = await vscode.window.showInputBox({
-            title: 'Silent Macro: API URL',
+            title: 'MacroMind: API URL',
             value: cfg.get<string>('apiUrl', 'https://api.openai.com/v1/chat/completions'),
             ignoreFocusOut: true
         });
@@ -130,7 +130,7 @@ export function activate(context: vscode.ExtensionContext): void {
         }
 
         const apiKey = await vscode.window.showInputBox({
-            title: 'Silent Macro: API Key',
+            title: 'MacroMind: API Key',
             password: true,
             placeHolder: 'sk-...',
             ignoreFocusOut: true
@@ -140,7 +140,7 @@ export function activate(context: vscode.ExtensionContext): void {
         }
 
         const model = await vscode.window.showInputBox({
-            title: 'Silent Macro: Model',
+            title: 'MacroMind: Model',
             value: cfg.get<string>('model', 'gpt-4o-mini'),
             ignoreFocusOut: true
         });
@@ -153,7 +153,7 @@ export function activate(context: vscode.ExtensionContext): void {
         if (apiKey.trim()) {
             await context.secrets.store('silentMacro.apiKey', apiKey.trim());
         }
-        void vscode.window.showInformationMessage('Silent Macro API configuration saved.');
+        void vscode.window.showInformationMessage('MacroMind API configuration saved.');
     });
 
     context.subscriptions.push(fetchCmd, fixErrorCmd, insertCmd, insertAllCmd, clearCmd, runCCmd, configureApiCmd);

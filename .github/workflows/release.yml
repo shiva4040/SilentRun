@@ -31,17 +31,17 @@ jobs:
           npm run compile
 
       - name: Package VSIX
-        run: npx --yes @vscode/vsce package --allow-missing-repository -o silent-macro-c-runner.vsix
+        run: npx --yes @vscode/vsce package --allow-missing-repository -o macromind.vsix
 
       - name: Upload VSIX artifact
         uses: actions/upload-artifact@v4
         with:
-          name: silent-macro-c-runner-vsix
-          path: silent-macro-c-runner.vsix
+          name: macromind-vsix
+          path: macromind.vsix
 
       - name: Create GitHub Release on tag
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: silent-macro-c-runner.vsix
+          files: macromind.vsix
           generate_release_notes: true

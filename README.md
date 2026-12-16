@@ -1,6 +1,6 @@
-# Silent Macro & Portable C Runner
+# MacroMind
 
-A minimal VS Code extension that reads questions from comments, fetches answers silently via an OpenAI-compatible API, inserts code line-by-line on `Enter`, and runs C code using portable TinyCC.
+A minimal VS Code extension that reads questions from comments, fetches answers silently via an OpenAI-compatible API, inserts code line-by-line on `Ctrl+Enter` (or all at once on `Ctrl+Alt+A`), and runs C code with zero local setup.
 
 ## Shortcuts
 
