@@ -134,8 +134,8 @@
         },
         "silentMacro.cRunnerApiUrl": {
           "type": "string",
-          "default": "https://emkc.org/api/v2/piston/execute",
-          "description": "Remote Piston-compatible sandbox API URL for zero-setup C execution."
+          "default": "https://wandbox.org/api/compile.json",
+          "description": "Remote Wandbox-compatible sandbox API URL for zero-setup C execution."
         }
       }
     }

@@ -31,16 +31,15 @@ function findLocalTcc(extensionPath: string, customPath: string): string | null 
 }
 
 /**
- * Executes C code using a zero-setup remote sandbox API (Piston-compatible).
+ * Executes C code using a zero-setup remote sandbox API (Wandbox gcc-head).
  */
 async function runCRemote(code: string, apiUrl: string, channel: vscode.OutputChannel): Promise<void> {
     const response = await fetch(apiUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-            language: 'c',
-            version: '*',
-            files: [{ name: 'main.c', content: code }]
+            compiler: 'gcc-head',
+            code
         })
     });
 
@@ -50,21 +49,23 @@ async function runCRemote(code: string, apiUrl: string, channel: vscode.OutputCh
     }
 
     const data = (await response.json()) as {
-        compile?: { stdout?: string; stderr?: string };
-        run?: { stdout?: string; stderr?: string };
+        compiler_error?: string;
+        compiler_output?: string;
+        program_output?: string;
+        program_error?: string;
     };
 
-    if (data.compile?.stdout) {
-        channel.append(data.compile.stdout);
+    if (data.compiler_output) {
+        channel.append(data.compiler_output);
     }
-    if (data.compile?.stderr) {
-        channel.append(data.compile.stderr);
+    if (data.compiler_error) {
+        channel.append(data.compiler_error);
     }
-    if (data.run?.stdout) {
-        channel.append(data.run.stdout);
+    if (data.program_output) {
+        channel.append(data.program_output);
     }
-    if (data.run?.stderr) {
-        channel.append(data.run.stderr);
+    if (data.program_error) {
+        channel.append(data.program_error);
     }
 }
 

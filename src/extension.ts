@@ -145,7 +145,7 @@ export function activate(context: vscode.ExtensionContext): void {
         }
         const cfg = vscode.workspace.getConfiguration('silentMacro');
         const customTccPath = cfg.get<string>('tccPath', '');
-        const remoteApiUrl = cfg.get<string>('cRunnerApiUrl', 'https://emkc.org/api/v2/piston/execute');
+        const remoteApiUrl = cfg.get<string>('cRunnerApiUrl', 'https://wandbox.org/api/compile.json');
         setStatus('$(sync~spin)', 'SR', 'SilentRun: Running C...');
         await runCWithTinyCC(editor, context.extensionPath, customTccPath, remoteApiUrl);
         syncQueueStatus();
