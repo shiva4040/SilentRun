@@ -42,7 +42,7 @@
         </li>
         <li>
           <strong>Run C anywhere</strong>
-          <span>Press <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>R</kbd> to compile and run with portable TinyCC.</span>
+          <span>Press <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>R</kbd> to compile and run C instantly with zero local setup.</span>
         </li>
       </ol>
     </section>
@@ -51,9 +51,9 @@
       <h2>Install</h2>
       <pre><code>code --install-extension silent-macro-c-runner-0.1.0.vsix</code></pre>
       <p class="note">
-        Configure your endpoint and key in VS Code Settings under <code>silentMacro</code>.
-        For offline C execution without system GCC, place <code>tcc.exe</code> inside
-        <code>bin/tcc/</code> in the extension folder.
+        Run <code>Silent Macro: Configure API</code> from the Command Palette to set your
+        own API endpoint, key, and model. C execution works out of the box via the
+        built-in remote sandbox (or local TinyCC if provided).
       </p>
     </section>
 

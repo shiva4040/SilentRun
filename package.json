@@ -103,7 +103,12 @@
         "silentMacro.tccPath": {
           "type": "string",
           "default": "",
-          "description": "Optional custom path to tcc.exe. Defaults to bundled bin/tcc/tcc.exe."
+          "description": "Optional custom path to tcc.exe. If not present, runs C via remote sandbox API."
+        },
+        "silentMacro.cRunnerApiUrl": {
+          "type": "string",
+          "default": "https://emkc.org/api/v2/piston/execute",
+          "description": "Remote Piston-compatible sandbox API URL for zero-setup C execution."
         }
       }
     }

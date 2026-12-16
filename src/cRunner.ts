@@ -8,15 +8,15 @@ let outputChannel: vscode.OutputChannel | undefined;
 
 function getOutputChannel(): vscode.OutputChannel {
     if (!outputChannel) {
-        outputChannel = vscode.window.createOutputChannel('Portable C Runner');
+        outputChannel = vscode.window.createOutputChannel('C Runner');
     }
     return outputChannel;
 }
 
 /**
- * Resolves the portable TinyCC executable, falling back to system tcc if not bundled yet.
+ * Checks if a local TinyCC binary is available (custom path or bundled bin/tcc).
  */
-function resolveTccBinary(extensionPath: string, customPath: string): string {
+function findLocalTcc(extensionPath: string, customPath: string): string | null {
     if (customPath && fs.existsSync(customPath)) {
         return customPath;
     }
@@ -27,19 +27,71 @@ function resolveTccBinary(extensionPath: string, customPath: string): string {
         return bundledPath;
     }
 
-    return exeName;
+    return null;
 }
 
 /**
- * Compiles and executes the current editor's C code using TinyCC (-run).
+ * Executes C code using a zero-setup remote sandbox API (Piston-compatible).
+ */
+async function runCRemote(code: string, apiUrl: string, channel: vscode.OutputChannel): Promise<void> {
+    const response = await fetch(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            language: 'c',
+            version: '*',
+            files: [{ name: 'main.c', content: code }]
+        })
+    });
+
+    if (!response.ok) {
+        const errText = await response.text();
+        throw new Error(`Remote C runner error (${response.status}): ${errText}`);
+    }
+
+    const data = (await response.json()) as {
+        compile?: { stdout?: string; stderr?: string };
+        run?: { stdout?: string; stderr?: string };
+    };
+
+    if (data.compile?.stdout) {
+        channel.append(data.compile.stdout);
+    }
+    if (data.compile?.stderr) {
+        channel.append(data.compile.stderr);
+    }
+    if (data.run?.stdout) {
+        channel.append(data.run.stdout);
+    }
+    if (data.run?.stderr) {
+        channel.append(data.run.stderr);
+    }
+}
+
+/**
+ * Compiles and executes the current editor's C code.
+ * Uses local TinyCC if present, otherwise falls back to the zero-setup remote sandbox API.
  */
 export async function runCWithTinyCC(
     editor: vscode.TextEditor,
     extensionPath: string,
-    customTccPath: string
+    customTccPath: string,
+    remoteApiUrl: string
 ): Promise<void> {
-    const tccBin = resolveTccBinary(extensionPath, customTccPath);
     const channel = getOutputChannel();
+    channel.clear();
+    channel.show(true);
+
+    const localTcc = findLocalTcc(extensionPath, customTccPath);
+    if (!localTcc) {
+        try {
+            await runCRemote(editor.document.getText(), remoteApiUrl, channel);
+        } catch (err) {
+            const msg = err instanceof Error ? err.message : String(err);
+            channel.appendLine(msg);
+        }
+        return;
+    }
 
     let filePath = editor.document.fileName;
     let isTemp = false;
@@ -50,11 +102,8 @@ export async function runCWithTinyCC(
         isTemp = true;
     }
 
-    channel.clear();
-    channel.show(true);
-
     await new Promise<void>((resolve) => {
-        execFile(tccBin, ['-run', filePath], { timeout: 10000 }, (error, stdout, stderr) => {
+        execFile(localTcc, ['-run', filePath], { timeout: 10000 }, (error, stdout, stderr) => {
             if (stdout) {
                 channel.append(stdout);
             }
@@ -62,10 +111,7 @@ export async function runCWithTinyCC(
                 channel.append(stderr);
             }
             if (error && !stderr) {
-                channel.appendLine(
-                    `Failed to run TinyCC (${tccBin}): ${error.message}\n` +
-                    `Place portable tcc.exe in "${path.join(extensionPath, 'bin', 'tcc')}" or set silentMacro.tccPath.`
-                );
+                channel.appendLine(`TinyCC error: ${error.message}`);
             }
             if (isTemp) {
                 try {
