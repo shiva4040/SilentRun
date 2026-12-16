@@ -2,6 +2,10 @@
   "name": "silentrun",
   "displayName": "SilentRun",
   "publisher": "shiva4040",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/shiva4040/SilentRun.git"
+  },
   "description": "Reads questions from comments, calls an API silently, inserts code line-by-line via Enter, and runs C with portable TinyCC.",
   "version": "0.1.0",
   "engines": {

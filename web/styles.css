@@ -41,6 +41,18 @@ body {
   padding: 56px 24px 48px;
 }
 
+.brand-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.brand-icon {
+  border-radius: 9px;
+  flex-shrink: 0;
+}
+
 .badge {
   display: inline-block;
   font-size: 12px;
@@ -49,7 +61,6 @@ body {
   border: 1px solid var(--border);
   border-radius: 999px;
   padding: 3px 10px;
-  margin-bottom: 16px;
 }
 
 h1 {
