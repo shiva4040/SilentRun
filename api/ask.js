@@ -1,7 +1,38 @@
 /**
  * Vercel Serverless Proxy for SilentRun.
- * Keeps the API key hidden in Vercel Environment Variables (never exposed in .vsix or GitHub).
+ * Accepts the user's Bearer key if provided, or falls back to Vercel Environment Variables.
  */
+function resolveUpstream(apiKey, requestedModel) {
+  if (process.env.UPSTREAM_API_URL) {
+    return {
+      url: process.env.UPSTREAM_API_URL,
+      model: requestedModel || process.env.UPSTREAM_MODEL || 'gemini-2.5-flash'
+    };
+  }
+  if (apiKey.startsWith('gsk_')) {
+    return {
+      url: 'https://api.groq.com/openai/v1/chat/completions',
+      model: 'llama-3.3-70b-versatile'
+    };
+  }
+  if (apiKey.startsWith('sk-or-')) {
+    return {
+      url: 'https://openrouter.ai/api/v1/chat/completions',
+      model: requestedModel || 'openai/gpt-4o-mini'
+    };
+  }
+  if (apiKey.startsWith('sk-')) {
+    return {
+      url: 'https://api.openai.com/v1/chat/completions',
+      model: 'gpt-4o-mini'
+    };
+  }
+  return {
+    url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
+    model: requestedModel || process.env.UPSTREAM_MODEL || 'gemini-2.5-flash'
+  };
+}
+
 export default async function handler(req, res) {
   if (req.method === 'OPTIONS') {
     res.setHeader('Access-Control-Allow-Origin', '*');
@@ -14,28 +45,28 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const apiKey = process.env.API_KEY || process.env.GEMINI_API_KEY || process.env.OPENAI_API_KEY;
-  if (!apiKey) {
-    return res.status(500).json({ error: 'Server API_KEY environment variable is not configured.' });
-  }
+  const authHeader = req.headers.authorization || '';
+  const bearer = authHeader.replace(/^Bearer\s+/i, '').trim();
+  const apiKey =
+    bearer || process.env.API_KEY || process.env.GEMINI_API_KEY || process.env.OPENAI_API_KEY;
 
-  const upstreamUrl =
-    process.env.UPSTREAM_API_URL ||
-    'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions';
-  const model = process.env.UPSTREAM_MODEL || 'gemini-2.5-flash';
+  if (!apiKey) {
+    return res.status(401).json({ error: 'No API key provided.' });
+  }
 
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body || {};
     const messages = Array.isArray(body.messages) ? body.messages : [];
+    const upstream = resolveUpstream(apiKey, body.model);
 
-    const upstreamRes = await fetch(upstreamUrl, {
+    const upstreamRes = await fetch(upstream.url, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${apiKey}`
       },
       body: JSON.stringify({
-        model: body.model || model,
+        model: upstream.model,
         messages,
         temperature: typeof body.temperature === 'number' ? body.temperature : 0.2
       })

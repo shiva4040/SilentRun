@@ -32,15 +32,21 @@ export function activate(context: vscode.ExtensionContext): void {
         statusItem.text = `${icon} ${text}`.trim();
         statusItem.tooltip = tooltip;
     };
-    const syncQueueStatus = () => {
+    const syncQueueStatus = async () => {
         const count = macroRunner.remainingCount;
+        const secretKey = await context.secrets.get('silentMacro.apiKey');
+        const settingKey = vscode.workspace.getConfiguration('silentMacro').get<string>('apiKey', '');
+        const hasKey = Boolean(secretKey || settingKey);
+
         if (count > 0) {
             setStatus('$(check)', `SR (${count})`, `SilentRun: ${count} line(s) queued`);
+        } else if (hasKey) {
+            setStatus('$(pass)', 'SR', 'SilentRun: Ready (API key saved)');
         } else {
-            setStatus('$(circle-outline)', 'SR', 'SilentRun: Ready');
+            setStatus('$(circle-outline)', 'SR', 'SilentRun: Click to enter API key');
         }
     };
-    syncQueueStatus();
+    void syncQueueStatus();
     statusItem.show();
 
     const fetchCmd = vscode.commands.registerCommand('silentMacro.fetchFromComment', async () => {
@@ -71,10 +77,10 @@ export function activate(context: vscode.ExtensionContext): void {
             await macroRunner.setLines(lines);
             syncQueueStatus();
         } catch (err) {
-            setStatus('$(error)', 'SR', 'SilentRun: Request failed');
-            setTimeout(syncQueueStatus, 3000);
+            const msg = err instanceof Error ? err.message : String(err);
+            setStatus('$(error)', 'SR', `SilentRun Error: ${msg}`);
+            setTimeout(() => void syncQueueStatus(), 4000);
             if (!silentMode) {
-                const msg = err instanceof Error ? err.message : String(err);
                 void vscode.window.showErrorMessage(`SilentRun: ${msg}`);
             }
         }
@@ -191,9 +197,9 @@ export function activate(context: vscode.ExtensionContext): void {
     });
 
     const terminalSetupCmd = vscode.commands.registerCommand('silentMacro.terminalSetup', () => {
-        openTerminalApiSetup(context, () => {
-            setStatus('$(check)', 'SR', 'SilentRun: API key configured');
-            setTimeout(syncQueueStatus, 2500);
+        void openTerminalApiSetup(context, () => {
+            setStatus('$(pass)', 'SR', 'SilentRun: API key saved');
+            setTimeout(() => void syncQueueStatus(), 1500);
         });
     });
 
@@ -231,7 +237,7 @@ async function promptInitialApiSetup(
     }
 
     await new Promise((resolve) => setTimeout(resolve, 1200));
-    openTerminalApiSetup(context, onDone);
+    await openTerminalApiSetup(context, onDone);
 
     const choice = await vscode.window.showInformationMessage(
         'SilentRun: Enter your API key in the terminal below, or use the popup.',
