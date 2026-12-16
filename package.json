@@ -35,6 +35,10 @@
       {
         "command": "silentMacro.fixError",
         "title": "Silent Macro: Fix Diagnostics"
+      },
+      {
+        "command": "silentMacro.configureApi",
+        "title": "Silent Macro: Configure API"
       }
     ],
     "keybindings": [
