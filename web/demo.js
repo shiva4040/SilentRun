@@ -28,4 +28,17 @@
 
   runSequence();
   setInterval(runSequence, 8000);
+
+  const copyBtn = document.getElementById('copyInstallBtn');
+  const installCmd = document.getElementById('installCmd');
+  if (copyBtn && installCmd) {
+    copyBtn.addEventListener('click', function () {
+      navigator.clipboard.writeText(installCmd.textContent || '').then(function () {
+        copyBtn.textContent = 'Copied!';
+        setTimeout(function () {
+          copyBtn.textContent = 'Copy';
+        }, 1800);
+      });
+    });
+  }
 })();

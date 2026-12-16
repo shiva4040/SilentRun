@@ -223,7 +223,29 @@ h1 {
   margin-bottom: 4px;
 }
 
-.demo-output pre {
+.demo-output .copy-box {
+  position: relative;
+}
+
+.copy-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.copy-btn:hover {
+  opacity: 0.8;
+}
+
+pre {
   margin: 0;
   padding: 0;
   background: transparent;
@@ -326,6 +348,28 @@ kbd {
   border-radius: 5px;
   background: var(--bg);
   color: var(--text);
+}
+
+.copy-box {
+  position: relative;
+}
+
+.copy-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.copy-btn:hover {
+  opacity: 0.8;
 }
 
 pre {

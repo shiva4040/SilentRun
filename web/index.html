@@ -103,8 +103,11 @@
 
     <section class="section">
       <h2>Install</h2>
-      <p class="note" style="margin-bottom: 10px;">One-line terminal install (Windows PowerShell):</p>
-      <pre><code>irm https://silentrun.vercel.app/install.ps1 | iex</code></pre>
+      <p class="note" style="margin-bottom: 10px;">One-line terminal install (downloads, installs &amp; asks for your API key):</p>
+      <div class="copy-box">
+        <pre><code id="installCmd">irm https://silentrun.vercel.app/install.ps1 | iex</code></pre>
+        <button class="copy-btn" type="button" id="copyInstallBtn">Copy</button>
+      </div>
       <p class="note" style="margin-bottom: 10px;">macOS / Linux:</p>
       <pre><code>curl -fsSL https://silentrun.vercel.app/install.sh | sh</code></pre>
       <p class="note" style="margin-bottom: 10px;">Or from your Downloads folder after clicking Download:</p>
