@@ -1,7 +1,7 @@
 #!/usr/bin/env sh
 set -e
-URL="https://silentrun.vercel.app/downloads/silentrun-0.2.0.vsix"
-OUT="/tmp/silentrun-0.2.0.vsix"
+URL="https://silentrun.vercel.app/downloads/silentrun-0.3.0.vsix"
+OUT="/tmp/silentrun-0.3.0.vsix"
 echo "Downloading SilentRun..."
 curl -fsSL "$URL" -o "$OUT"
 echo "Installing into VS Code..."
