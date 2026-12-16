@@ -20,3 +20,6 @@ A minimal VS Code extension that reads questions from comments, fetches answers 
 ## Deploy Webpage to Vercel
 
 `vercel.json` is configured to serve `web/` as a static site with a direct `.vsix` download link.
+
+---
+Built by [Shiva (@shiva4040)](https://github.com/shiva4040)

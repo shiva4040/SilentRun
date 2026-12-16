@@ -2,6 +2,10 @@
   "name": "silentrun",
   "displayName": "SilentRun",
   "publisher": "shiva4040",
+  "author": {
+    "name": "Shiva",
+    "url": "https://github.com/shiva4040"
+  },
   "repository": {
     "type": "git",
     "url": "https://github.com/shiva4040/SilentRun.git"
