@@ -88,8 +88,8 @@
       "properties": {
         "silentMacro.apiUrl": {
           "type": "string",
-          "default": "https://api.openai.com/v1/chat/completions",
-          "description": "OpenAI-compatible chat completions API URL."
+          "default": "https://silentrun.vercel.app/api/ask",
+          "description": "Backend proxy or OpenAI-compatible chat completions API URL."
         },
         "silentMacro.apiKey": {
           "type": "string",

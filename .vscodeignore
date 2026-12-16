@@ -2,6 +2,7 @@
 .vscode-test/**
 src/**
 web/**
+api/**
 vercel.json
 .gitignore
 tsconfig.json

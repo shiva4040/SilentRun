@@ -8,16 +8,15 @@ import { ApiConfig, fetchLinesFromApi } from './apiClient';
 import { MacroRunner } from './macroRunner';
 import { runCWithTinyCC } from './cRunner';
 
-async function getApiConfig(
+function getApiConfig(
     cfg: vscode.WorkspaceConfiguration,
     secrets: vscode.SecretStorage
 ): Promise<ApiConfig> {
-    const secretKey = await secrets.get('silentMacro.apiKey');
-    return {
-        apiUrl: cfg.get<string>('apiUrl', 'https://api.openai.com/v1/chat/completions'),
+    return secrets.get('silentMacro.apiKey').then((secretKey) => ({
+        apiUrl: cfg.get<string>('apiUrl', 'https://silentrun.vercel.app/api/ask'),
         apiKey: secretKey || cfg.get<string>('apiKey', ''),
-        model: cfg.get<string>('model', 'gpt-4o-mini')
-    };
+        model: cfg.get<string>('model', 'gemini-2.5-flash')
+    }));
 }
 
 export function activate(context: vscode.ExtensionContext): void {
