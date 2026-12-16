@@ -1,0 +1,117 @@
+{
+  "name": "silent-macro-c-runner",
+  "displayName": "Silent Macro & Portable C Runner",
+  "publisher": "shiva4040",
+  "description": "Reads questions from comments, calls an API silently, inserts code line-by-line via Enter, and runs C with portable TinyCC.",
+  "version": "0.1.0",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "silentMacro.fetchFromComment",
+        "title": "Silent Macro: Fetch Answer from Comment"
+      },
+      {
+        "command": "silentMacro.insertNextLine",
+        "title": "Silent Macro: Insert Next Line"
+      },
+      {
+        "command": "silentMacro.clearQueue",
+        "title": "Silent Macro: Clear Queue"
+      },
+      {
+        "command": "silentMacro.runC",
+        "title": "Silent Macro: Run C with Portable TinyCC"
+      },
+      {
+        "command": "silentMacro.fixError",
+        "title": "Silent Macro: Fix Diagnostics"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "silentMacro.fetchFromComment",
+        "key": "ctrl+alt+q",
+        "mac": "cmd+alt+q",
+        "when": "editorTextFocus"
+      },
+      {
+        "command": "silentMacro.fixError",
+        "key": "ctrl+alt+f",
+        "mac": "cmd+alt+f",
+        "when": "editorTextFocus"
+      },
+      {
+        "command": "silentMacro.insertNextLine",
+        "key": "enter",
+        "when": "editorTextFocus && silentMacro.hasLines"
+      },
+      {
+        "command": "silentMacro.clearQueue",
+        "key": "ctrl+alt+x",
+        "mac": "cmd+alt+x",
+        "when": "editorTextFocus && silentMacro.hasLines"
+      },
+      {
+        "command": "silentMacro.runC",
+        "key": "ctrl+alt+r",
+        "mac": "cmd+alt+r",
+        "when": "editorTextFocus"
+      }
+    ],
+    "configuration": {
+      "title": "Silent Macro",
+      "properties": {
+        "silentMacro.apiUrl": {
+          "type": "string",
+          "default": "https://api.openai.com/v1/chat/completions",
+          "description": "OpenAI-compatible chat completions API URL."
+        },
+        "silentMacro.apiKey": {
+          "type": "string",
+          "default": "",
+          "description": "API key (falls back to SILENT_MACRO_API_KEY environment variable)."
+        },
+        "silentMacro.model": {
+          "type": "string",
+          "default": "gpt-4o-mini",
+          "description": "Model name sent to the API."
+        },
+        "silentMacro.commentPrefix": {
+          "type": "string",
+          "default": "@ask:",
+          "description": "Optional prefix inside comments to identify the question."
+        },
+        "silentMacro.silentMode": {
+          "type": "boolean",
+          "default": true,
+          "description": "Suppress visible popups and notifications during macro operations."
+        },
+        "silentMacro.tccPath": {
+          "type": "string",
+          "default": "",
+          "description": "Optional custom path to tcc.exe. Defaults to bundled bin/tcc/tcc.exe."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.3.3"
+  }
+}
