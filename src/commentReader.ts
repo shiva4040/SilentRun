@@ -14,7 +14,8 @@ function cleanCommentLine(line: string, prefix: string): string {
 }
 
 /**
- * Extracts a question from the active selection or the comment block at/above the cursor.
+ * Extracts a question from the active selection, the nearest comment block
+ * at/above the cursor (skipping blank lines), or the first comment in the file.
  */
 export function extractQuestionFromEditor(editor: vscode.TextEditor, prefix: string): string | null {
     const { document, selection } = editor;
@@ -24,40 +25,64 @@ export function extractQuestionFromEditor(editor: vscode.TextEditor, prefix: str
         return selected ? cleanCommentLine(selected, prefix) : null;
     }
 
-    const cursorLine = selection.active.line;
-    const lines: string[] = [];
+    const isCommentLine = (text: string): boolean => {
+        const t = text.trim();
+        return (
+            t.startsWith('//') ||
+            t.startsWith('#') ||
+            t.startsWith('/*') ||
+            t.startsWith('*') ||
+            t.startsWith('--')
+        );
+    };
 
-    // Walk upwards while lines look like comments (or start from current line)
-    let lineIdx = cursorLine;
-    while (lineIdx >= 0) {
-        const raw = document.lineAt(lineIdx).text;
-        const trimmed = raw.trim();
-        const isComment =
-            trimmed.startsWith('//') ||
-            trimmed.startsWith('#') ||
-            trimmed.startsWith('/*') ||
-            trimmed.startsWith('*') ||
-            trimmed.startsWith('--');
-
-        if (!isComment) {
-            if (lineIdx === cursorLine && trimmed.length > 0) {
-                lines.unshift(trimmed);
+    const collectBlockEndingAt = (endIdx: number): string | null => {
+        const lines: string[] = [];
+        let idx = endIdx;
+        while (idx >= 0) {
+            const raw = document.lineAt(idx).text;
+            const trimmed = raw.trim();
+            if (!isCommentLine(raw)) {
+                break;
             }
-            break;
+            const cleaned = cleanCommentLine(raw, prefix);
+            if (cleaned) {
+                lines.unshift(cleaned);
+            }
+            if (trimmed.startsWith('/*')) {
+                break;
+            }
+            idx--;
         }
+        const q = lines.join(' ').trim();
+        return q.length > 0 ? q : null;
+    };
 
-        const cleaned = cleanCommentLine(raw, prefix);
-        if (cleaned) {
-            lines.unshift(cleaned);
+    // 1. Walk upwards from cursor, skipping blank lines to find the nearest comment block
+    let scanIdx = selection.active.line;
+    while (scanIdx >= 0 && document.lineAt(scanIdx).text.trim().length === 0) {
+        scanIdx--;
+    }
+    if (scanIdx >= 0 && isCommentLine(document.lineAt(scanIdx).text)) {
+        const found = collectBlockEndingAt(scanIdx);
+        if (found) {
+            return found;
         }
-        if (trimmed.startsWith('/*')) {
-            break;
-        }
-        lineIdx--;
     }
 
-    const question = lines.join(' ').trim();
-    return question.length > 0 ? question : null;
+    // 2. Fallback: find the first comment line anywhere in the document
+    for (let i = 0; i < document.lineCount; i++) {
+        if (isCommentLine(document.lineAt(i).text)) {
+            const found = collectBlockEndingAt(i);
+            if (found) {
+                return found;
+            }
+        }
+    }
+
+    // 3. Last resort: use current non-empty line text
+    const currentText = document.lineAt(selection.active.line).text.trim();
+    return currentText.length > 0 ? cleanCommentLine(currentText, prefix) : null;
 }
 
 /**
