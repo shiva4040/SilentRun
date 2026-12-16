@@ -95,6 +95,14 @@ export function activate(context: vscode.ExtensionContext): void {
         await macroRunner.insertNextLine(editor);
     });
 
+    const insertAllCmd = vscode.commands.registerCommand('silentMacro.insertAllLines', async () => {
+        const editor = vscode.window.activeTextEditor;
+        if (!editor) {
+            return;
+        }
+        await macroRunner.insertAllLines(editor);
+    });
+
     const clearCmd = vscode.commands.registerCommand('silentMacro.clearQueue', async () => {
         await macroRunner.clear();
     });
@@ -148,7 +156,7 @@ export function activate(context: vscode.ExtensionContext): void {
         void vscode.window.showInformationMessage('Silent Macro API configuration saved.');
     });
 
-    context.subscriptions.push(fetchCmd, fixErrorCmd, insertCmd, clearCmd, runCCmd, configureApiCmd);
+    context.subscriptions.push(fetchCmd, fixErrorCmd, insertCmd, insertAllCmd, clearCmd, runCCmd, configureApiCmd);
 }
 
 export function deactivate(): void {

@@ -25,6 +25,10 @@
         "title": "Silent Macro: Insert Next Line"
       },
       {
+        "command": "silentMacro.insertAllLines",
+        "title": "Silent Macro: Insert All Lines"
+      },
+      {
         "command": "silentMacro.clearQueue",
         "title": "Silent Macro: Clear Queue"
       },
@@ -56,7 +60,14 @@
       },
       {
         "command": "silentMacro.insertNextLine",
-        "key": "enter",
+        "key": "ctrl+enter",
+        "mac": "cmd+enter",
+        "when": "editorTextFocus && silentMacro.hasLines"
+      },
+      {
+        "command": "silentMacro.insertAllLines",
+        "key": "ctrl+alt+a",
+        "mac": "cmd+alt+a",
         "when": "editorTextFocus && silentMacro.hasLines"
       },
       {

@@ -6,9 +6,10 @@ A minimal VS Code extension that reads questions from comments, fetches answers 
 
 - `Ctrl+Alt+Q`: Read comment question + surrounding code context and queue answer lines silently.
 - `Ctrl+Alt+F`: Read active compiler/linter diagnostics + surrounding code and queue fix lines silently.
-- `Enter`: Insert the next queued line (returns to normal `Enter` once the queue is empty).
+- `Ctrl+Enter`: Insert the next queued line right below the current line.
+- `Ctrl+Alt+A`: Insert all remaining queued lines at once.
 - `Ctrl+Alt+X`: Clear the pending line queue.
-- `Ctrl+Alt+R`: Compile and run C code with portable TinyCC.
+- `Ctrl+Alt+R`: Compile and run C code (zero-setup remote sandbox, or local TinyCC if configured).
 
 ## Deploy Webpage to Vercel
 
