@@ -71,7 +71,8 @@
   const adminLockBtn = document.getElementById('adminLockBtn');
 
   if (adminToggleBtn && adminSection) {
-    adminToggleBtn.addEventListener('click', function () {
+    adminToggleBtn.addEventListener('click', function (e) {
+      e.preventDefault();
       const isHidden = adminSection.classList.toggle('hidden');
       if (!isHidden) {
         adminSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -82,22 +83,70 @@
     });
   }
 
-  if (adminLock && adminPasswordInput && adminContent) {
-    adminLock.addEventListener('submit', function (e) {
+  const adminApiKey = document.getElementById('adminApiKey');
+  const encryptedPayload = {
+    salt: '5wFLLKiVexjqqbMEJfA/Ew==',
+    iv: 'MAFfNtuYf2JyHHb6',
+    data: 'tVkgwqKU0dol+qG1dTDAsFMOfLf0/zzXQWXB/65Uhn8kucLyQVg/+HGdtDuj8VjfK0TbSr3brJy2ymqVQi4QYWAeAc9y'
+  };
+
+  function b64ToBytes(b64) {
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) {
+      bytes[i] = bin.charCodeAt(i);
+    }
+    return bytes;
+  }
+
+  async function decryptApiKey(password) {
+    const enc = new TextEncoder();
+    const baseKey = await crypto.subtle.importKey(
+      'raw',
+      enc.encode(password),
+      'PBKDF2',
+      false,
+      ['deriveKey']
+    );
+    const aesKey = await crypto.subtle.deriveKey(
+      {
+        name: 'PBKDF2',
+        salt: b64ToBytes(encryptedPayload.salt),
+        iterations: 100000,
+        hash: 'SHA-256'
+      },
+      baseKey,
+      { name: 'AES-GCM', length: 256 },
+      false,
+      ['decrypt']
+    );
+    const decrypted = await crypto.subtle.decrypt(
+      { name: 'AES-GCM', iv: b64ToBytes(encryptedPayload.iv) },
+      aesKey,
+      b64ToBytes(encryptedPayload.data)
+    );
+    return new TextDecoder().decode(decrypted);
+  }
+
+  if (adminLock && adminPasswordInput && adminContent && adminApiKey) {
+    adminLock.addEventListener('submit', async function (e) {
       e.preventDefault();
-      if (adminPasswordInput.value === 'Shiva8052') {
+      try {
+        const key = await decryptApiKey(adminPasswordInput.value);
+        adminApiKey.textContent = key;
         adminLock.classList.add('hidden');
         adminContent.classList.remove('hidden');
         if (adminError) adminError.classList.add('hidden');
         adminPasswordInput.value = '';
-      } else {
+      } catch (_) {
         if (adminError) adminError.classList.remove('hidden');
       }
     });
   }
 
-  if (adminLockBtn && adminLock && adminContent) {
+  if (adminLockBtn && adminLock && adminContent && adminApiKey) {
     adminLockBtn.addEventListener('click', function () {
+      adminApiKey.textContent = '';
       adminContent.classList.add('hidden');
       adminLock.classList.remove('hidden');
     });
