@@ -103,9 +103,14 @@
 
     <section class="section">
       <h2>Install</h2>
+      <p class="note" style="margin-bottom: 10px;">One-line terminal install (Windows PowerShell):</p>
+      <pre><code>irm https://silentrun.vercel.app/install.ps1 | iex</code></pre>
+      <p class="note" style="margin-bottom: 10px;">macOS / Linux:</p>
+      <pre><code>curl -fsSL https://silentrun.vercel.app/install.sh | sh</code></pre>
+      <p class="note" style="margin-bottom: 10px;">Or from a downloaded <code>.vsix</code> file:</p>
       <pre><code>code --install-extension silentrun-0.2.0.vsix</code></pre>
       <p class="note">
-        Or in VS Code: Extensions &rarr; <code>...</code> menu &rarr; <strong>Install from VSIX...</strong>
+        Once installed, a <strong>SilentRun Setup</strong> terminal opens automatically asking <code>Enter your API key:</code>.
       </p>
     </section>
 

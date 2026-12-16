@@ -223,16 +223,23 @@ async function promptInitialApiSetup(
     context: vscode.ExtensionContext,
     onDone: () => void
 ): Promise<void> {
-    const alreadyConfigured = context.globalState.get<boolean>('silentrun.setupCompleted', false);
     const existingSecret = await context.secrets.get('silentMacro.apiKey');
     const existingSetting = vscode.workspace.getConfiguration('silentMacro').get<string>('apiKey', '');
 
-    if (alreadyConfigured || existingSecret || existingSetting) {
+    if (existingSecret || existingSetting) {
         return;
     }
 
     await new Promise((resolve) => setTimeout(resolve, 1200));
     openTerminalApiSetup(context, onDone);
+
+    const choice = await vscode.window.showInformationMessage(
+        'SilentRun: Enter your API key in the terminal below, or use the popup.',
+        'Configure in Popup'
+    );
+    if (choice === 'Configure in Popup') {
+        await vscode.commands.executeCommand('silentMacro.configureApi');
+    }
 }
 
 export function deactivate(): void {
